@@ -1,0 +1,44 @@
+setup_type: "3-site"          # or "2-site"
+
+sites:
+  siteA:
+    cluster_ip: "10.196.62.187"
+    username: "admin"
+    password: "netapp1!"
+    svm_name: "vs0"
+    intercluster_lifs:
+      - ip: "10.196.62.188"
+      - ip: "10.196.62.196"
+
+  siteB:
+    cluster_ip: "10.196.62.59"
+    username: "admin"
+    password: "netapp1!"
+    svm_name: "vs1"
+    original_svm_name: "vs0"
+    intercluster_lifs:
+      - ip: "10.196.62.60"
+      - ip: "10.196.62.68"
+
+  siteC:
+    cluster_ip: "10.196.62.107"
+    username: "admin"
+    password: "netapp1!"
+    svm_name: "vs2"
+    original_svm_name: "vs0"
+    intercluster_lifs:
+      - ip: "10.196.62.108"
+      - ip: "10.196.62.116"
+
+mediator:
+  ip: "10.192.56.243"
+  username: "root"
+  password: "csZj$Xj7YipeUZYM@n7S"
+  ontap_username: "mediatoradmin"
+  ontap_password: "netapp1!"
+  certificate_path: "/root/multi-site-setup/ontap_mediator_server.crt"
+
+validation:
+  test_volume_name: "test_vol_afd"
+  test_cg_name: "test_cg_afd"
+  afd_policy_name: "AutomatedFailOver"
