@@ -17,7 +17,7 @@ A production-grade Python automation script for configuring 2-site or 3-site Net
 
 ## Overview
 
-`ontap_setup.py` automates the complete configuration of an ONTAP multi-site SnapMirror Active Sync environment, including:
+The `ontap_setup` package automates the complete configuration of an ONTAP multi-site SnapMirror Active Sync environment, including:
 
 - SVM renaming on secondary/tertiary sites
 - Intercluster LIF discovery, deletion, and creation
@@ -28,6 +28,28 @@ A production-grade Python automation script for configuring 2-site or 3-site Net
 - End-to-end validation with AutomatedFailOver consistency groups
 
 Every phase is **idempotent** — re-running any phase skips already-completed steps. The script uses only the ONTAP REST API via the `netapp-ontap` Python client (v9.18.1.0).
+
+### Project Structure
+
+```
+ontap_setup.py                  # Backward-compatible entry point
+ontap_setup/                    # Main package
+├── __init__.py
+├── __main__.py                 # CLI (python -m ontap_setup)
+├── config.py                   # Pydantic models & YAML schema
+├── helpers.py                  # Shared utilities (connection, retry, job polling)
+└── phases/                     # One file per automation phase
+    ├── __init__.py             # Phase registry
+    ├── validate_inputs.py
+    ├── svm_rename.py
+    ├── intercluster_lifs.py
+    ├── cluster_peering.py
+    ├── svm_peering.py
+    ├── iscsi.py
+    ├── advanced_settings.py
+    ├── mediator.py
+    └── e2e_validation.py
+```
 
 ---
 
@@ -127,6 +149,8 @@ The YAML is validated at load time using Pydantic models. Key validation rules:
 
 ```bash
 python3 ontap_setup.py -c config.yaml
+# or equivalently:
+python3 -m ontap_setup -c config.yaml
 ```
 
 ### Run all phases with debug logging
@@ -273,9 +297,9 @@ python3 ontap_setup.py -c config.yaml -l DEBUG --phase mediator
 
 ## Design Decisions
 
-- **Single file**: `ontap_setup.py` is self-contained (~1500 lines) for easy deployment and review
+- **Modular package**: Code is organized into `ontap_setup/` with separate files for config, helpers, and each phase. The root `ontap_setup.py` remains as a backward-compatible entry point.
 - **Idempotency**: Every phase checks current state before modifying. Re-running is always safe.
-- **Phase registry**: Phases are registered as `(name, function)` tuples in `PHASE_REGISTRY`. Adding a new phase means adding one entry at the desired position — no function renaming required.
+- **Phase registry**: Phases are registered as `(name, function)` tuples in `PHASE_REGISTRY` (see `ontap_setup/phases/__init__.py`). Adding a new phase means creating a file in `phases/` and adding one entry to the registry.
 - **Error handling**: API calls retry up to 3 times with exponential backoff for transient errors (HTTP 429, 503). All errors are logged with full context.
 - **Job polling**: Async operations poll `GET /api/cluster/jobs/{uuid}` every 5 seconds with a 300-second timeout.
 - **No hardcoded values**: All IPs, credentials, SVM names, and configuration come from `config.yaml`.
