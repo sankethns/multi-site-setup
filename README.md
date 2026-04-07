@@ -82,54 +82,55 @@ Dependencies:
 
 ## Configuration (YAML Schema)
 
-All input comes from a YAML file. No values are hardcoded. Below is an annotated example:
+All input comes from a YAML file. No values are hardcoded. Below is the annotated schema:
 
 ```yaml
-# "2-site" or "3-site"
-setup_type: "3-site"
+# Setup type: "2-site" or "3-site"
+setup_type: ""
 
 sites:
   siteA:
-    cluster_ip: "10.196.62.187"       # Management LIF IP
-    username: "admin"
-    password: "netapp1!"
-    svm_name: "vs0"                   # SVM name (will NOT be renamed)
-    intercluster_lifs:                # IPs to assign to intercluster LIFs
-      - ip: "10.196.62.188"
-      - ip: "10.196.62.196"
+    cluster_ip: ""                # Management LIF IP of the primary cluster
+    username: ""                  # Admin username for the cluster
+    password: ""                  # Admin password for the cluster
+    svm_name: ""                  # SVM name on the primary site (not renamed)
+    intercluster_lifs:            # One IP per cluster node for intercluster communication
+      - ip: ""
+      - ip: ""
 
   siteB:
-    cluster_ip: "10.196.62.59"
-    username: "admin"
-    password: "netapp1!"
-    svm_name: "vs1"                   # Target name after rename
-    original_svm_name: "vs0"          # Current name before rename
-    intercluster_lifs:
-      - ip: "10.196.62.60"
-      - ip: "10.196.62.68"
+    cluster_ip: ""                # Management LIF IP of the secondary cluster
+    username: ""                  # Admin username for the cluster
+    password: ""                  # Admin password for the cluster
+    svm_name: ""                  # Desired SVM name after rename
+    original_svm_name: ""         # Current SVM name before rename (omit if no rename needed)
+    intercluster_lifs:            # One IP per cluster node for intercluster communication
+      - ip: ""
+      - ip: ""
 
-  siteC:                              # Required only if setup_type is "3-site"
-    cluster_ip: "10.196.62.107"
-    username: "admin"
-    password: "netapp1!"
-    svm_name: "vs2"
-    original_svm_name: "vs0"
-    intercluster_lifs:
-      - ip: "10.196.62.108"
-      - ip: "10.196.62.116"
+  # Remove this section entirely for a 2-site setup
+  siteC:
+    cluster_ip: ""                # Management LIF IP of the tertiary cluster
+    username: ""                  # Admin username for the cluster
+    password: ""                  # Admin password for the cluster
+    svm_name: ""                  # Desired SVM name after rename
+    original_svm_name: ""         # Current SVM name before rename (omit if no rename needed)
+    intercluster_lifs:            # One IP per cluster node for intercluster communication
+      - ip: ""
+      - ip: ""
 
 mediator:
-  ip: "10.192.56.243"
-  username: "root"                    # Mediator OS-level user (for cert fetch)
-  password: "secretpassword"
-  ontap_username: "mediatoradmin"     # ONTAP mediator user
-  ontap_password: "netapp1!"
-  certificate_path: "/path/to/ontap_mediator_server.crt"  # Local path to CA cert
+  ip: ""                          # IP address of the ONTAP Mediator host
+  username: ""                    # OS-level username on the mediator (e.g. root)
+  password: ""                    # OS-level password on the mediator
+  ontap_username: ""              # Mediator application username (e.g. mediatoradmin)
+  ontap_password: ""              # Mediator application password
+  certificate_path: ""            # Local path to the mediator CA certificate file (.crt)
 
 validation:
-  test_volume_name: "test_vol_afd"    # Name for test FlexVol
-  test_cg_name: "test_cg_afd"        # Name for test Consistency Group
-  afd_policy_name: "AutomatedFailOver"
+  test_volume_name: ""            # Name for the temporary test FlexVol (default: test_vol_afd)
+  test_cg_name: ""                # Name for the temporary test Consistency Group (default: test_cg_afd)
+  afd_policy_name: ""             # SnapMirror policy name (default: AutomatedFailOver)
 ```
 
 ### Schema Validation
